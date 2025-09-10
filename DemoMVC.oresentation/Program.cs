@@ -1,4 +1,9 @@
-namespace DemoMVC.oresentation
+using DemoMVC.BusinessLogic.Services;
+using DemoMVC.DataAccess.Data.Contexts;
+using DemoMVC.DataAccess.Repositories;
+using Microsoft.EntityFrameworkCore;
+
+namespace DemoMVC.Presentation
 {
     public class Program
     {
@@ -6,8 +11,20 @@ namespace DemoMVC.oresentation
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            #region Add Services to Container
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+            //builder.Services.AddScoped<ApplicationDbContext>(); // Not Used because we need to configure DbContext with options
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+            {
+                //options.UseSqlServer(builder.Configuration["ConnectionStrings:DefaultConnection"]);
+                //options.UseSqlServer(builder.Configuration.GetSection("ConnectionStrings")["DefaultConnection"]);
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });
+            builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+            builder.Services.AddScoped<IDepartmentServices, DepartmentServices>();
+            #endregion
 
             var app = builder.Build();
 
